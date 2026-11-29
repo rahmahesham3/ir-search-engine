@@ -161,6 +161,177 @@ def show_explanation(result, mode):
                 result.get("base") or 0.0, result.get("expansion") or 0.0,
                 "yes (×1.5)" if result.get("phrase") else "no"))
 
+app.py
+------
+The Streamlit interface for our academic search engine.
+
+Run it with:      streamlit run app.py
+
+The app only draws the screen. All the search logic is in search_engine.py
+and all the measuring is in evaluation.py, so this file stays easy to follow.
+"""
+
+import json
+import os
+
+import altair as alt
+import pandas as pd
+import streamlit as st
+
+import evaluation
+from search_engine import (SearchIndex, SemanticIndex, build_semantic_index,
+                           run_search)
+
+SEMANTIC_FILE = "semantic_index.npz"
+TEST_QUERIES_FILE = "test_queries.json"
+
+st.set_page_config(page_title="Academic Search Engine", page_icon="🔎", layout="wide")
+
+
+# --- loading helpers ---------------------------------------------------------
+# Streamlit reruns this whole file on every click. These two functions are
+# cached, so the database is opened once and not on every rerun.
+
+@st.cache_resource(show_spinner=False)
+def load_index(db_path, _modified):
+    return SearchIndex(db_path)
+
+
+@st.cache_resource(show_spinner=False)
+def load_semantic(semantic_path, _modified):
+    return SemanticIndex(semantic_path)
+
+
+def file_stamp(path):
+    """Changes whenever the file changes, so the cache knows to reload."""
+    try:
+        return os.path.getmtime(path)
+    except OSError:
+        return 0
+
+
+def load_full_text(docs_dir, doc_id):
+    """Read doc_0000123.json if the crawled_docs folder is next to the app."""
+    path = os.path.join(docs_dir, "doc_%07d.json" % doc_id)
+    if not os.path.exists(path):
+        return None
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f).get("text", "")
+    except Exception:
+        return None
+
+
+# --- sidebar -----------------------------------------------------------------
+
+st.sidebar.title("Settings")
+
+db_path = st.sidebar.text_input("Index file (.db)", value="academic_index.db")
+docs_dir = st.sidebar.text_input("Documents folder", value="crawled_docs")
+
+uploaded_db = st.sidebar.file_uploader("...or upload the .db file", type=["db", "sqlite"])
+if uploaded_db is not None:
+    db_path = os.path.join(os.getcwd(), "uploaded_index.db")
+    with open(db_path, "wb") as f:
+        f.write(uploaded_db.getbuffer())
+    st.sidebar.success("Database uploaded.")
+
+st.sidebar.divider()
+
+top_k = st.sidebar.slider("Results to show", 5, 50, 10, step=5)
+use_phrase = st.sidebar.checkbox("Phrase bonus (+50% when words are neighbours)", value=True)
+use_expansion = st.sidebar.checkbox(
+    "WordNet synonyms for the query", value=False,
+    help="Adds a synonym of every query word with half weight. It sounds like a good "
+         "idea, but in our tests it lowered MAP from 0.57 to 0.54, so it is off by default.")
+keyword_weight = st.sidebar.slider(
+    "Hybrid: weight of keyword vs semantic", 0.0, 1.0, 0.2, step=0.1,
+    help="0.0 = only semantic, 1.0 = only keyword")
+
+st.sidebar.divider()
+st.sidebar.caption("Made for the Information Retrieval course project.")
+
+
+# --- open the index ----------------------------------------------------------
+
+# On Streamlit Cloud the index ships inside the repo as a zip (GitHub's web
+# upload limit is 25 MB, and the .db is 30 MB). Unpack it once on startup.
+if not os.path.exists(db_path):
+    import glob
+    import zipfile
+    zips = sorted(glob.glob("*academic_index*.zip"))
+    if zips:
+        with zipfile.ZipFile(zips[0]) as zf:
+            zf.extractall(os.path.dirname(db_path) or ".")
+
+if not os.path.exists(db_path):
+    st.title("Academic Search Engine")
+    st.error("I could not find **%s**." % db_path)
+    st.markdown(
+        "Put `academic_index.db` in the same folder as `app.py`, or write its "
+        "full path in the sidebar, or upload it there.")
+    st.stop()
+
+index = load_index(db_path, file_stamp(db_path))
+info = index.info()
+
+semantic_path = os.path.join(os.path.dirname(db_path) or ".", SEMANTIC_FILE)
+semantic_index = load_semantic(semantic_path, file_stamp(semantic_path)) \
+    if os.path.exists(semantic_path) else None
+
+
+def build_semantic_now():
+    """Build the LSA file, with a progress message in the sidebar."""
+    with st.sidebar.status("Building semantic index...", expanded=True) as status:
+        st.write("Reading the postings table and running SVD. This can take a "
+                 "few minutes on a big index, but you only do it once.")
+        build_semantic_index(db_path, semantic_path, verbose=False)
+        status.update(label="Semantic index ready", state="complete")
+
+
+if semantic_index is None:
+    # Build the LSA index automatically the first time the app starts.
+    build_semantic_now()
+    st.cache_resource.clear()
+    st.rerun()
+
+st.sidebar.caption("Index: %s · %s documents · %s terms · %.1f MB" % (
+    os.path.basename(db_path), format(info["documents"], ","),
+    format(info["terms"], ","), info["size_mb"]))
+
+
+# --- small drawing helpers ---------------------------------------------------
+
+MODE_NAMES = {
+    "keyword": "Keyword (TF-IDF)",
+    "semantic": "Semantic (LSA)",
+    "hybrid": "Hybrid (TF-IDF + LSA)",
+}
+
+
+def score_badge(result, mode):
+    if mode == "hybrid":
+        return "hybrid %.3f" % result["score"]
+    return "%.4f" % result["score"]
+
+
+def show_explanation(result, mode):
+    """The 'Why this result?' box: we show what each signal contributed."""
+    if mode in ("keyword", "hybrid") and result.get("matched") is not None:
+        st.markdown("**Matched query words**")
+        matched = result.get("matched") or []
+        if matched:
+            st.dataframe(
+                [{"word": m["term"], "times in document": m["tf"],
+                  "added to score": round(m["contribution"], 4)} for m in matched],
+                hide_index=True, width="stretch")
+        else:
+            st.write("No exact query word appears in this document.")
+        st.caption(
+            "Base cosine score %.4f · synonyms %.4f · phrase bonus %s" % (
+                result.get("base") or 0.0, result.get("expansion") or 0.0,
+                "yes (×1.5)" if result.get("phrase") else "no"))
+
     if mode in ("semantic", "hybrid") and result.get("sem_score") is not None:
         st.markdown("**Meaning match**")
         st.write("LSA similarity %.4f — how close this document is to the query "
