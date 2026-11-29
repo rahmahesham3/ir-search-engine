@@ -1,0 +1,196 @@
+[
+  {
+    "query": "quantum mechanics",
+    "relevant_titles": [
+      "quantum mechanics",
+      "quantum computing",
+      "timeline of quantum computing"
+    ]
+  },
+  {
+    "query": "linear algebra",
+    "relevant_titles": [
+      "linear algebra",
+      "algebra"
+    ]
+  },
+  {
+    "query": "operating system",
+    "relevant_titles": [
+      "operating system",
+      "history of operating systems",
+      "history of unix"
+    ]
+  },
+  {
+    "query": "how do machines learn",
+    "relevant_titles": [
+      "machine learning",
+      "neural network",
+      "computational learning theory",
+      "history of artificial intelligence"
+    ]
+  },
+  {
+    "query": "limits of what computers can do",
+    "relevant_titles": [
+      "computability theory",
+      "halting problem",
+      "turing machine",
+      "kolmogorov complexity",
+      "computational complexity"
+    ]
+  },
+  {
+    "query": "proving a program is correct",
+    "relevant_titles": [
+      "formal verification",
+      "formal methods",
+      "correctness (computer science)",
+      "axiomatic system",
+      "automated theorem proving",
+      "structured program theorem"
+    ]
+  },
+  {
+    "query": "keeping secrets safe",
+    "relevant_titles": [
+      "cryptography",
+      "encryption",
+      "computer security",
+      "cryptographic hash function",
+      "digital signature"
+    ]
+  },
+  {
+    "query": "teaching computers to see",
+    "relevant_titles": [
+      "computer vision",
+      "pattern recognition",
+      "digital image processing"
+    ]
+  },
+  {
+    "query": "the study of knowledge",
+    "relevant_titles": [
+      "epistemology",
+      "empiricism",
+      "knowledge representation and reasoning"
+    ]
+  },
+  {
+    "query": "randomness and chance",
+    "relevant_titles": [
+      "probability",
+      "randomized algorithm",
+      "statistics"
+    ]
+  },
+  {
+    "query": "how the internet sends data",
+    "relevant_titles": [
+      "data communication",
+      "communication protocol",
+      "network architecture"
+    ]
+  },
+  {
+    "query": "artificial intelligence",
+    "relevant_titles": [
+      "artificial intelligence",
+      "history of artificial intelligence",
+      "computing machinery and intelligence",
+      "turing test"
+    ]
+  },
+  {
+    "query": "calculus and rates of change",
+    "relevant_titles": [
+      "calculus",
+      "mathematical analysis",
+      "numerical analysis"
+    ]
+  },
+  {
+    "query": "compilers and programming languages",
+    "relevant_titles": [
+      "compiler",
+      "programming language",
+      "history of compiler construction",
+      "programming language theory",
+      "domain-specific language"
+    ]
+  },
+  {
+    "query": "computer graphics and images",
+    "relevant_titles": [
+      "computer graphics",
+      "digital image processing",
+      "computer animation",
+      "rendering (computer graphics)",
+      "virtual reality"
+    ]
+  },
+  {
+    "query": "search engines and information retrieval",
+    "relevant_titles": [
+      "information retrieval",
+      "query language",
+      "data mining"
+    ]
+  },
+  {
+    "query": "classical mechanics and motion",
+    "relevant_titles": [
+      "classical mechanics",
+      "physics",
+      "theory of relativity"
+    ]
+  },
+  {
+    "query": "algorithms and their speed",
+    "relevant_titles": [
+      "algorithm",
+      "algorithmic efficiency",
+      "analysis of algorithms",
+      "outline of algorithms"
+    ]
+  },
+  {
+    "query": "ENIAC",
+    "relevant_titles": [
+      "eniac"
+    ]
+  },
+  {
+    "query": "Ada Lovelace",
+    "relevant_titles": [
+      "ada lovelace"
+    ]
+  },
+  {
+    "query": "Turing Award",
+    "relevant_titles": [
+      "turing award"
+    ]
+  },
+  {
+    "query": "Kolmogorov complexity",
+    "relevant_titles": [
+      "kolmogorov complexity"
+    ]
+  },
+  {
+    "query": "Gödel",
+    "relevant_titles": [
+      "kurt gödel"
+    ]
+  },
+  {
+    "query": "binary number",
+    "relevant_titles": [
+      "binary number",
+      "bernoulli number"
+    ]
+  }
+]
